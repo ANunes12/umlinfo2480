@@ -19,7 +19,7 @@
                 }
             },
             "datasources" : {
-                "**DSOURCENAME**":{
+                "Angelo_Nunes":{
                     "database":"${PDBNAME}",
                     "dbdriver":"mysql",
                     "host":"${PHOST}",
