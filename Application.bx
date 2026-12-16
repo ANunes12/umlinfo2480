@@ -1,11 +1,11 @@
 class {
 
     this.name = 'Angelo_Nunes';
-    this.dsource = 'Angelo_Nunes';
+    this.datasource = 'Angelo_Nunes';
     this.sessionmanagement = 'true';
 
     public function onApplicationStart() {
-        application.dsource = this.dsource;
+        application.datasource = this.datasource;
     }
         
 }
