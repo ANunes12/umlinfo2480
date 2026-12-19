@@ -1,0 +1,61 @@
+class {
+    function saveUser(
+        required string firstname = "",
+        required string lastname = "",
+        required string middlename = "",
+        required string email = "",
+        required string bio = "",
+        numeric userId = 0
+    ) {
+        queryExecute(
+            "
+                INSERT INTO people (
+                    id,
+                    firstname,
+                    lastname,
+                    middlename,
+                    email,
+                    bio
+                )
+                VALUES (
+                    :id,
+                    :firstname,
+                    :lastname,
+                    :middlename,
+                    :email,
+                    :bio
+                )
+                ON DUPLICATE KEY UPDATE
+                    firstname = :firstname,
+                    lastname = :lastname,
+                    middlename = :middlename,
+                    email = :email,
+                    bio = :bio
+            ",
+            {
+                id: arguments.userId,
+                firstname: arguments.firstname,
+                lastname: arguments.lastname,
+                middlename: arguments.middlename,
+                email: arguments.email,
+                bio: arguments.bio
+            }
+        );
+    }
+
+    function allUsers() {
+        return queryExecute(
+            "SELECT * FROM people",
+            {},
+            { returnType: "array" }
+        );
+    }
+
+    function getUserById(required numeric userId) {
+        return queryExecute(
+            "SELECT * FROM people WHERE id = :userId",
+            { userId: arguments.userId },
+            { returnType: "array" }
+        );
+    }
+}

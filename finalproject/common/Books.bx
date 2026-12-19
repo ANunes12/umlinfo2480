@@ -1,0 +1,71 @@
+class {
+    function saveBook(
+        required string ISBN13 = "",
+        required string title = "",
+        string ISBN = "",
+        numeric weight = 0,
+        string binding = "",
+        numeric pages = 0,
+        numeric publisherId = 0,
+        string language = ""
+    ) {
+        queryExecute(
+            "
+                INSERT INTO books (
+                    ISBN13,
+                    title,
+                    ISBN,
+                    weight,
+                    binding,
+                    pages,
+                    publisherId,
+                    language
+                )
+                VALUES (
+                    :ISBN13,
+                    :title,
+                    :ISBN,
+                    :weight,
+                    :binding,
+                    :pages,
+                    :publisherId,
+                    :language
+                )
+                ON DUPLICATE KEY UPDATE
+                    title = :title,
+                    ISBN = :ISBN,
+                    weight = :weight,
+                    binding = :binding,
+                    pages = :pages,
+                    publisherId = :publisherId,
+                    language = :language
+            ",
+            {
+                ISBN13: arguments.ISBN13,
+                title: arguments.title,
+                ISBN: arguments.ISBN,
+                weight: arguments.weight,
+                binding: arguments.binding,
+                pages: arguments.pages,
+                publisherId: arguments.publisherId,
+                language: arguments.language
+            }
+        );
+    }
+
+    function allBooks() {
+        return queryExecute(
+            "SELECT * FROM books",
+            {},
+            { returnType: "array" }
+        );
+    }
+
+    function getBookById(required string ISBN13) {
+        return queryExecute(
+            "SELECT * FROM books WHERE ISBN13 = :ISBN13",
+            { ISBN13: arguments.ISBN13 },
+            { returnType: "array" }
+        );
+    }
+}

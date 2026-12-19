@@ -1,29 +1,52 @@
 class {
-function saveArticle( required string title="", required string description="", numeric active=0, id="0" ){
-    arguments.id = !isValid("numeric",arguments.id) ? 0 : arguments.id;
-    arguments.active = !isValid("numeric",arguments.active) ? 0 : arguments.active;
-    queryExecute(
-    "
-        INSERT INTO articles (id, title, description, active) 
-        VALUES (:id,:title, :description, :active) 
-        ON DUPLICATE KEY UPDATE title=:title,
-        description=:description,active=:active
-    ",
-    {
-        id:arguments.id,
-        title: arguments.title,
-        description: arguments.description,
-        active: arguments.active
-    }
-);
+    function saveArticle(
+        required string title = "",
+        required string description = "",
+        numeric active = 0,
+        numeric articleId = 0
+    ) {
+        arguments.articleId = !isValid("numeric", arguments.articleId)
+            ? 0
+            : arguments.articleId;
+
+        arguments.active = !isValid("numeric", arguments.active)
+            ? 0
+            : arguments.active;
+
+        queryExecute(
+            "
+                INSERT INTO articles (id, title, description, active)
+                VALUES (:id, :title, :description, :active)
+                ON DUPLICATE KEY UPDATE
+                    title = :title,
+                    description = :description,
+                    active = :active
+            ",
+            {
+                id: arguments.articleId,
+                title: arguments.title,
+                description: arguments.description,
+                active: arguments.active
+            }
+        );
     }
 
-        function allArticles( ){
-        return queryExecute("SELECT * FROM articles",{},{returntype:"array"});
-    }
-    function getArticleById( required numeric articleId ){
-        return queryExecute("SELECT * FROM articles WHERE id = :articleId",{articleId:arguments.articleId},{returntype:"array"});
+    function allArticles(active = -1, id = 0) {
+        var extra = active > -1 ? "WHERE active = #active#" : "";
+        extra &= id > 0 ? " AND id = #id#" : "";
+
+        return queryExecute(
+            "SELECT * FROM articles #extra#",
+            {},
+            { returnType: "array" }
+        );
     }
 
-
+    function getArticleById(required numeric articleId) {
+        return queryExecute(
+            "SELECT * FROM articles WHERE id = :articleId",
+            { articleId: arguments.articleId },
+            { returnType: "array" }
+        );
+    }
 }

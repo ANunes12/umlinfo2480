@@ -1,0 +1,38 @@
+class {
+    function saveRole(
+        required string name = "",
+        required string description = "",
+        numeric roleId = 0
+    ) {
+        queryExecute(
+            "
+                INSERT INTO roles (id, name, description)
+                VALUES (:id, :name, :description)
+                ON DUPLICATE KEY UPDATE
+                    name = :name,
+                    description = :description
+            ",
+            {
+                id: arguments.roleId,
+                name: arguments.name,
+                description: arguments.description
+            }
+        );
+    }
+
+    function allRoles() {
+        return queryExecute(
+            "SELECT * FROM roles",
+            {},
+            { returnType: "array" }
+        );
+    }
+
+    function getRoleById(required numeric roleId) {
+        return queryExecute(
+            "SELECT * FROM roles WHERE id = :roleId",
+            { roleId: arguments.roleId },
+            { returnType: "array" }
+        );
+    }
+}

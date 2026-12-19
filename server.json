@@ -5,6 +5,7 @@
     "JVM":{
         "javaVersion":"openjdk21"
     },
+    "name":"bittt",
     "scripts":{
         "onServerInitialInstall":"install bx-mysql"
     }

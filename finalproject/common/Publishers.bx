@@ -1,0 +1,44 @@
+class {
+    function savePublisher(
+        required string name = "",
+        required string street = "",
+        required string city = "",
+        required string state = "",
+        numeric publisherId = 0
+    ) {
+        queryExecute(
+            "
+                INSERT INTO publishers (id, name, street, city, state)
+                VALUES (:id, :name, :street, :city, :state)
+                ON DUPLICATE KEY UPDATE
+                    name = :name,
+                    street = :street,
+                    city = :city,
+                    state = :state
+            ",
+            {
+                id: arguments.publisherId,
+                name: arguments.name,
+                street: arguments.street,
+                city: arguments.city,
+                state: arguments.state
+            }
+        );
+    }
+
+    function allPublishers() {
+        return queryExecute(
+            "SELECT * FROM publishers",
+            {},
+            { returnType: "array" }
+        );
+    }
+
+    function getPublisherById(required numeric publisherId) {
+        return queryExecute(
+            "SELECT * FROM publishers WHERE id = :publisherId",
+            { publisherId: arguments.publisherId },
+            { returnType: "array" }
+        );
+    }
+}
