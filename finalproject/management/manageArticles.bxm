@@ -8,14 +8,14 @@
 <bx:set allArticles = articleService.allArticles() />
 <div class="row">
     <div class="col-sm-3">
-                <ul class="list-group">
-                        <li>
+        <ul class="list-group">
+            <li>
                 <a href="#cgi.script_name#?tool=manageArticles&articleId=0">
                     New
                 </a>
             </li>
             
-                    <bx:loop array="#allArticles#" index="article">
+             <bx:loop array="#allArticles#" index="article">
                 <li>
                     <a href="#cgi.script_name#?tool=manageArticles&articleId=#article.id#">
                 #article.title#
@@ -53,3 +53,15 @@
     </div>
 </div>
 </bx:output>
+
+<!--- TODO: Add rich text editor for bio field. Just because.--->
+<script src="https://cdn.jsdelivr.net/npm/hugerte@1.0.15/hugerte.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hugerte@1.0.15/skins/ui/oxide/skin.min.css">
+<script type="text/javascript">
+    hugerte.init({
+        selector: 'textarea',
+        plugins: 'a_hugerte_plugin',
+        a_plugin_option: true,
+        a_configuration_option: 400
+    });
+</script>

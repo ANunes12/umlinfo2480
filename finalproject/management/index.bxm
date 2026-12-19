@@ -18,8 +18,7 @@
     </div>
     <div id="maincontent" class="row">
         <section id="center" class="col-sm-12">
-<bx:include template="#tool#.bxm" />
-
+            <bx:include template="#tool#.bxm" />
         </section>
         
     </div>
@@ -32,3 +31,5 @@
         crossorigin="anonymous"></script>
 </body>
 </html>
+
+<!--- The articles page is working great. Keep it up. --->
