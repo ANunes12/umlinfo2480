@@ -32,8 +32,13 @@ class {
     }
 
     function allArticles(active = -1, id = 0) {
-        var extra = active > -1 ? "WHERE active = #active#" : "";
-        extra &= id > 0 ? " AND id = #id#" : "";
+        var extra = active > -1
+            ? "WHERE active = #active#"
+            : "";
+
+        extra &= id > 0
+            ? (active > -1 ? " AND id = #id#" : " WHERE id = #id#")
+            : "";
 
         return queryExecute(
             "SELECT * FROM articles #extra#",
@@ -47,6 +52,16 @@ class {
             "SELECT * FROM articles WHERE id = :articleId",
             { articleId: arguments.articleId },
             { returnType: "array" }
+        );
+    }
+
+    function quickDisable(id, active = 1) {
+        queryExecute(
+            "UPDATE articles SET active = :active WHERE id = :id",
+            {
+                active: arguments.active,
+                id: arguments.id
+            }
         );
     }
 }

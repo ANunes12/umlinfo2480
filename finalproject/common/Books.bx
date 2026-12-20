@@ -1,5 +1,4 @@
 class {
-
     function saveBooks(
         required string ISBN13 = "",
         required string title = "",
@@ -11,7 +10,6 @@ class {
         string language = "",
         string image = ""
     ) {
-
         queryExecute(
             "
             INSERT INTO books (
@@ -58,29 +56,73 @@ class {
                 image: arguments.image
             }
         );
-
     }
 
-
     function allBooks() {
-
         return queryExecute(
             "SELECT * FROM books",
             {},
             { returnType: "array" }
         );
-
     }
 
-
     function getBookById(required string ISBN13) {
-
         return queryExecute(
             "SELECT * FROM books WHERE ISBN13 = :ISBN13",
             { ISBN13: arguments.ISBN13 },
             { returnType: "array" }
         );
-
     }
 
+    function saveAuthor(
+        required string isbn13 = "",
+        required numeric personId = 0,
+        required numeric roleId = 0
+    ) {
+        queryExecute(
+            "
+            INSERT INTO bookCredit (
+                isbn13,
+                personId,
+                roleId
+            )
+            VALUES (
+                :isbn13,
+                :personId,
+                :roleId
+            )
+            ON DUPLICATE KEY UPDATE roleId = roleId
+            ",
+            {
+                isbn13: arguments.isbn13,
+                personId: arguments.personId,
+                roleId: arguments.roleId
+            }
+        );
+    }
+
+    function bookCredits(required string isbn13 = "") {
+        return queryExecute(
+            "
+            SELECT
+                bookCredit.*,
+                people.firstName,
+                people.lastName,
+                roles.name
+            FROM bookCredit
+            LEFT OUTER JOIN people
+                ON bookCredit.personId = people.id
+            LEFT OUTER JOIN roles
+                ON bookCredit.roleId = roles.id
+            WHERE bookCredit.isbn13 = :isbn13
+            ORDER BY people.lastName
+            ",
+            {
+                isbn13: arguments.isbn13
+            },
+            {
+                returnType: "array"
+            }
+        );
+    }
 }

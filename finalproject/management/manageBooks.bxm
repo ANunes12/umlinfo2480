@@ -1,22 +1,34 @@
 <bx:output>
-
     <bx:param name="isbn13" default="" />
 
     <bx:set bookService = new finalproject.common.Books() />
     <bx:set publisherService = new finalproject.common.Publishers() />
 
+    <bx:if
+        form.keyExists("authorisbn13") &&
+        form.keyExists("personId") &&
+        form.keyExists("roleId")
+    >
+        <bx:set bookService.saveAuthor(
+            form.authorisbn13,
+            form.personId,
+            form.roleId
+        ) />
+
+        <bx:set isbn13 = form.authorisbn13 />
+    </bx:if>
+
     <bx:if form.keyExists("isbn13")>
-
         <bx:if form.keyExists("bookCover") && form.bookCover.len()>
-
-            <bx:file action="upload"
+            <bx:file
+                action="upload"
                 fileField="bookCover"
                 destination="/images"
                 nameConflict="makeunique"
-                result="fileData" />
+                result="fileData"
+            />
 
             <bx:set form.image = fileData.serverFile />
-
         </bx:if>
 
         <bx:set bookService.saveBooks(
@@ -28,17 +40,13 @@
             publisherId=form.publisherId,
             image=form.image
         ) />
-
     </bx:if>
 
     <bx:set allBooks = bookService.allBooks() />
 
     <div class="row">
-
         <div class="col-sm-3">
-
             <ul class="list-group">
-
                 <li>
                     <a href="#cgi.script_name#?tool=manageBooks&isbn13=new">
                         New
@@ -52,152 +60,189 @@
                         </a>
                     </li>
                 </bx:loop>
-
             </ul>
-
         </div>
 
         <div class="col-sm-9">
-
             <bx:if isbn13 neq "">
-
                 <bx:set publishers = publisherService.allPublishers() />
-
                 <bx:set books = bookService.getBookById(isbn13) />
 
                 <bx:set bookData = books.len() ? books[1] : {
-                    "isbn13":"",
-                    "title":"",
-                    "isbn":"",
-                    "weight":0,
-                    "pages":0,
-                    "publisherId":0,
-                    "image":""
+                    "isbn13": "",
+                    "title": "",
+                    "isbn": "",
+                    "weight": 0,
+                    "pages": 0,
+                    "publisherId": 0,
+                    "image": ""
                 } />
 
-                <form method="POST"
-                    action="#cgi.script_name#?tool=manageBooks"
-                    enctype="multipart/form-data">
+                <bx:set authorInfo = bookService.bookCredits(
+                    isbn13=bookData.isbn13
+                ) />
 
+                <form
+                    method="POST"
+                    action="#cgi.script_name#?tool=manageBooks"
+                    enctype="multipart/form-data"
+                >
                     <div class="form-floating mb-3">
-                        <input type="text"
+                        <input
+                            type="text"
                             class="form-control"
                             id="isbn13"
                             name="isbn13"
                             placeholder="ISBN13"
                             value="#bookData.isbn13#"
                             maxlength="13"
-                            required />
+                            required
+                        />
                         <label for="isbn13">ISBN13</label>
                     </div>
 
                     <div class="form-floating mb-3">
-                        <input type="text"
+                        <input
+                            type="text"
                             class="form-control"
                             id="title"
                             name="title"
                             placeholder="Title"
                             value="#htmlEditFormat(bookData.title)#"
-                            required />
+                            required
+                        />
                         <label for="title">Title</label>
                     </div>
 
                     <div class="form-floating mb-3">
-                        <input type="text"
+                        <input
+                            type="text"
                             class="form-control"
                             id="isbn"
                             name="isbn"
                             placeholder="ISBN"
                             value="#bookData.isbn#"
-                            maxlength="10" />
+                            maxlength="10"
+                        />
                         <label for="isbn">ISBN</label>
                     </div>
 
                     <div class="form-floating mb-3">
-                        <input type="number"
+                        <input
+                            type="number"
                             class="form-control"
                             id="weight"
                             name="weight"
                             placeholder="Weight"
-                            value="#bookData.weight#" />
+                            value="#bookData.weight#"
+                        />
                         <label for="weight">Weight</label>
                     </div>
 
                     <div class="form-floating mb-3">
-                        <input type="number"
+                        <input
+                            type="number"
                             class="form-control"
                             id="pages"
                             name="pages"
                             placeholder="Pages"
-                            value="#bookData.pages#" />
+                            value="#bookData.pages#"
+                        />
                         <label for="pages">Pages</label>
                     </div>
 
                     <div class="form-floating mb-3">
-
-                        <select name="publisherId"
+                        <select
+                            name="publisherId"
                             class="form-select"
-                            id="publisherId">
-
+                            id="publisherId"
+                        >
                             <option value="0">Select Publisher</option>
 
                             <bx:loop array="#publishers#" index="publisher">
-
-                                <option value="#publisher.id#"
-                                    #bookData.publisherId eq publisher.id ? "selected" : ""#>
+                                <option
+                                    value="#publisher.id#"
+                                    #bookData.publisherId eq publisher.id ? "selected" : ""#
+                                >
                                     #htmlEditFormat(publisher.name)#
                                 </option>
-
                             </bx:loop>
-
                         </select>
-
                         <label for="publisherId">Publisher</label>
-
                     </div>
 
                     <label for="bookCover">Cover</label>
 
                     <div class="row mb-3">
-
                         <div class="col-sm-3">
-
                             <bx:if len(bookData.image ?: "") gt 0>
-
-                                <img src="/images/#htmlEditFormat(bookData.image)#"
+                                <img
+                                    src="/images/#htmlEditFormat(bookData.image)#"
                                     alt="Book Cover"
-                                    class="img-fluid" />
-
+                                    class="img-fluid"
+                                />
                             </bx:if>
-
                         </div>
 
                         <div class="col-sm-9">
-
-                            <input type="hidden"
+                            <input
+                                type="hidden"
                                 name="image"
-                                value="#htmlEditFormat(bookData.image ?: '')#" />
+                                value="#htmlEditFormat(bookData.image ?: '')#"
+                            />
 
-                            <input type="file"
+                            <input
+                                type="file"
                                 name="bookCover"
                                 id="bookCover"
                                 accept="image/*"
-                                class="form-control" />
-
+                                class="form-control"
+                            />
                         </div>
-
                     </div>
 
                     <button type="submit" class="btn btn-primary">
                         Save
                     </button>
-
                 </form>
 
+                <bx:if books.len() gt 0>
+                    <section
+                        style="border: solid thin gray; padding: 8px; border-radius: 15px; margin-top: 10px"
+                    >
+                        <legend>Authors and Contributors</legend>
+
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col"></th>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Role</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <bx:loop
+                                    array="#authorInfo#"
+                                    item="author"
+                                    index="i"
+                                >
+                                    <tr>
+                                        <th scope="row">#i#</th>
+                                        <td>
+                                            #htmlEditFormat(author.firstName)#
+                                            #htmlEditFormat(author.lastName)#
+                                        </td>
+                                        <td>#htmlEditFormat(author.name)#</td>
+                                    </tr>
+                                </bx:loop>
+                            </tbody>
+                        </table>
+
+                        <bx:include template="authorinput.bxm" />
+                    </section>
+                </bx:if>
             </bx:if>
-
         </div>
-
     </div>
-
 </bx:output>
