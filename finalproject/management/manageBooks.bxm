@@ -1,1 +1,203 @@
-Books
+<bx:output>
+
+    <bx:param name="isbn13" default="" />
+
+    <bx:set bookService = new finalproject.common.Books() />
+    <bx:set publisherService = new finalproject.common.Publishers() />
+
+    <bx:if form.keyExists("isbn13")>
+
+        <bx:if form.keyExists("bookCover") && form.bookCover.len()>
+
+            <bx:file action="upload"
+                fileField="bookCover"
+                destination="/images"
+                nameConflict="makeunique"
+                result="fileData" />
+
+            <bx:set form.image = fileData.serverFile />
+
+        </bx:if>
+
+        <bx:set bookService.saveBooks(
+            ISBN13=form.isbn13,
+            title=form.title,
+            ISBN=form.isbn,
+            weight=form.weight,
+            pages=form.pages,
+            publisherId=form.publisherId,
+            image=form.image
+        ) />
+
+    </bx:if>
+
+    <bx:set allBooks = bookService.allBooks() />
+
+    <div class="row">
+
+        <div class="col-sm-3">
+
+            <ul class="list-group">
+
+                <li>
+                    <a href="#cgi.script_name#?tool=manageBooks&isbn13=new">
+                        New
+                    </a>
+                </li>
+
+                <bx:loop array="#allBooks#" index="book">
+                    <li>
+                        <a href="#cgi.script_name#?tool=manageBooks&isbn13=#book.ISBN13#">
+                            #htmlEditFormat(book.title)#
+                        </a>
+                    </li>
+                </bx:loop>
+
+            </ul>
+
+        </div>
+
+        <div class="col-sm-9">
+
+            <bx:if isbn13 neq "">
+
+                <bx:set publishers = publisherService.allPublishers() />
+
+                <bx:set books = bookService.getBookById(isbn13) />
+
+                <bx:set bookData = books.len() ? books[1] : {
+                    "isbn13":"",
+                    "title":"",
+                    "isbn":"",
+                    "weight":0,
+                    "pages":0,
+                    "publisherId":0,
+                    "image":""
+                } />
+
+                <form method="POST"
+                    action="#cgi.script_name#?tool=manageBooks"
+                    enctype="multipart/form-data">
+
+                    <div class="form-floating mb-3">
+                        <input type="text"
+                            class="form-control"
+                            id="isbn13"
+                            name="isbn13"
+                            placeholder="ISBN13"
+                            value="#bookData.isbn13#"
+                            maxlength="13"
+                            required />
+                        <label for="isbn13">ISBN13</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="text"
+                            class="form-control"
+                            id="title"
+                            name="title"
+                            placeholder="Title"
+                            value="#htmlEditFormat(bookData.title)#"
+                            required />
+                        <label for="title">Title</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="text"
+                            class="form-control"
+                            id="isbn"
+                            name="isbn"
+                            placeholder="ISBN"
+                            value="#bookData.isbn#"
+                            maxlength="10" />
+                        <label for="isbn">ISBN</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="number"
+                            class="form-control"
+                            id="weight"
+                            name="weight"
+                            placeholder="Weight"
+                            value="#bookData.weight#" />
+                        <label for="weight">Weight</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="number"
+                            class="form-control"
+                            id="pages"
+                            name="pages"
+                            placeholder="Pages"
+                            value="#bookData.pages#" />
+                        <label for="pages">Pages</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+
+                        <select name="publisherId"
+                            class="form-select"
+                            id="publisherId">
+
+                            <option value="0">Select Publisher</option>
+
+                            <bx:loop array="#publishers#" index="publisher">
+
+                                <option value="#publisher.id#"
+                                    #bookData.publisherId eq publisher.id ? "selected" : ""#>
+                                    #htmlEditFormat(publisher.name)#
+                                </option>
+
+                            </bx:loop>
+
+                        </select>
+
+                        <label for="publisherId">Publisher</label>
+
+                    </div>
+
+                    <label for="bookCover">Cover</label>
+
+                    <div class="row mb-3">
+
+                        <div class="col-sm-3">
+
+                            <bx:if len(bookData.image ?: "") gt 0>
+
+                                <img src="/images/#htmlEditFormat(bookData.image)#"
+                                    alt="Book Cover"
+                                    class="img-fluid" />
+
+                            </bx:if>
+
+                        </div>
+
+                        <div class="col-sm-9">
+
+                            <input type="hidden"
+                                name="image"
+                                value="#htmlEditFormat(bookData.image ?: '')#" />
+
+                            <input type="file"
+                                name="bookCover"
+                                id="bookCover"
+                                accept="image/*"
+                                class="form-control" />
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save
+                    </button>
+
+                </form>
+
+            </bx:if>
+
+        </div>
+
+    </div>
+
+</bx:output>
