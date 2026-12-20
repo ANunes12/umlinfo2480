@@ -12,37 +12,37 @@ class {
     ) {
         queryExecute(
             "
-            INSERT INTO books (
-                ISBN13,
-                title,
-                ISBN,
-                weight,
-                binding,
-                pages,
-                publisherId,
-                language,
-                image
-            )
-            VALUES (
-                :ISBN13,
-                :title,
-                :ISBN,
-                :weight,
-                :binding,
-                :pages,
-                :publisherId,
-                :language,
-                :image
-            )
-            ON DUPLICATE KEY UPDATE
-                title = :title,
-                ISBN = :ISBN,
-                weight = :weight,
-                binding = :binding,
-                pages = :pages,
-                publisherId = :publisherId,
-                language = :language,
-                image = :image
+                INSERT INTO books (
+                    ISBN13,
+                    title,
+                    ISBN,
+                    weight,
+                    binding,
+                    pages,
+                    publisherId,
+                    language,
+                    image
+                )
+                VALUES (
+                    :ISBN13,
+                    :title,
+                    :ISBN,
+                    :weight,
+                    :binding,
+                    :pages,
+                    :publisherId,
+                    :language,
+                    :image
+                )
+                ON DUPLICATE KEY UPDATE
+                    title = :title,
+                    ISBN = :ISBN,
+                    weight = :weight,
+                    binding = :binding,
+                    pages = :pages,
+                    publisherId = :publisherId,
+                    language = :language,
+                    image = :image
             ",
             {
                 ISBN13: arguments.ISBN13,
@@ -81,17 +81,17 @@ class {
     ) {
         queryExecute(
             "
-            INSERT INTO bookCredit (
-                isbn13,
-                personId,
-                roleId
-            )
-            VALUES (
-                :isbn13,
-                :personId,
-                :roleId
-            )
-            ON DUPLICATE KEY UPDATE roleId = roleId
+                INSERT INTO bookCredit (
+                    isbn13,
+                    personId,
+                    roleId
+                )
+                VALUES (
+                    :isbn13,
+                    :personId,
+                    :roleId
+                )
+                ON DUPLICATE KEY UPDATE roleId = roleId
             ",
             {
                 isbn13: arguments.isbn13,
@@ -104,25 +104,32 @@ class {
     function bookCredits(required string isbn13 = "") {
         return queryExecute(
             "
-            SELECT
-                bookCredit.*,
-                people.firstName,
-                people.lastName,
-                roles.name
-            FROM bookCredit
-            LEFT OUTER JOIN people
-                ON bookCredit.personId = people.id
-            LEFT OUTER JOIN roles
-                ON bookCredit.roleId = roles.id
-            WHERE bookCredit.isbn13 = :isbn13
-            ORDER BY people.lastName
+                SELECT
+                    bookCredit.*,
+                    people.firstName,
+                    people.lastName,
+                    roles.name
+                FROM bookCredit
+                LEFT OUTER JOIN people
+                    ON bookCredit.personId = people.id
+                LEFT OUTER JOIN roles
+                    ON bookCredit.roleId = roles.id
+                WHERE bookCredit.isbn13 = :isbn13
+                ORDER BY people.lastName
             ",
+            { isbn13: arguments.isbn13 },
+            { returnType: "array" }
+        );
+    }
+
+    function searchBooks(isbn13 = "", title = "") {
+        return queryExecute(
+            "SELECT * FROM books WHERE (isbn13 = :isbn OR title LIKE :title)",
             {
-                isbn13: arguments.isbn13
+                isbn: arguments.isbn13,
+                title: "%#arguments.title#%"
             },
-            {
-                returnType: "array"
-            }
+            { returnType: "array" }
         );
     }
 }

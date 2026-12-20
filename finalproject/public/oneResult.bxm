@@ -1,0 +1,8 @@
+<bx:output>
+    <div>Title: #bookInfo[1].title#</div>
+    <div>ISBN: #bookInfo[1].isbn13#</div>
+    <div>Weight: #bookInfo[1].weight#</div>
+    <div>Binding: #bookInfo[1].binding#</div>
+    <div>Pages: #bookInfo[1].pages#</div>
+    <div>Language: #bookInfo[1].language#</div>
+</bx:output>
